@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Manager</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-slate-950 text-white">
+
+    <div class="max-w-2xl mx-auto px-5 py-12">
+
+        <h1 class="text-3xl font-bold text-center mb-2">
+            Movie Manager
+        </h1>
+
+        <p class="text-center text-slate-400 mb-10">
+            Add movies and share your feedback
+        </p>
+
+        <!-- ADD MOVIE -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
+
+            <h2 class="text-xl font-semibold mb-5 text-indigo-400">
+                Add a Movie
+            </h2>
+
+            <form id="movieForm">
+
+                <label class="block text-sm mb-2">
+                    Movie Name
+                </label>
+
+                <input type="text" id="movieName" placeholder="Enter movie name..." required
+                    class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 outline-none focus:border-indigo-500 mb-4">
+
+                <button type="submit"
+                    class="w-full bg-indigo-600 hover:bg-indigo-500 rounded-lg p-3 font-semibold transition">
+                    Add Movie
+                </button>
+
+            </form>
+
+            <p id="movieMessage" class="mt-4 text-sm"></p>
+
+        </div>
+
+
+        <!-- FEEDBACK -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+
+            <h2 class="text-xl font-semibold mb-5 text-emerald-400">
+                Send Feedback
+            </h2>
+
+            <form id="feedbackForm">
+
+                <label class="block text-sm mb-2">
+                    Your Feedback
+                </label>
+
+                <textarea id="feedback" rows="4" placeholder="Write your feedback..." required
+                    class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 outline-none focus:border-emerald-500 mb-4"></textarea>
+
+                <button type="submit"
+                    class="w-full bg-emerald-600 hover:bg-emerald-500 rounded-lg p-3 font-semibold transition">
+                    Submit Feedback
+                </button>
+
+            </form>
+
+            <p id="feedbackMessage" class="mt-4 text-sm"></p>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        // ADD MOVIE REQUEST
+        document.getElementById('movieForm').addEventListener('submit', async (event) => {
+
+            event.preventDefault();
+
+            const name = document.getElementById('movieName').value;
+
+            const message = document.getElementById('movieMessage');
+
+            try {
+
+                const response = await fetch('/api/data', {
+
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+
+                    body: JSON.stringify({
+                        name: name
+                    })
+
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || result.message);
+                }
+
+                message.textContent = result.message;
+                message.className = 'mt-4 text-sm text-green-400';
+
+                document.getElementById('movieForm').reset();
+
+            } catch (error) {
+
+                message.textContent = error.message || 'Something went wrong';
+                message.className = 'mt-4 text-sm text-red-400';
+
+            }
+
+        });
+
+
+        // FEEDBACK REQUEST
+        document.getElementById('feedbackForm').addEventListener('submit', async (event) => {
+
+            event.preventDefault();
+
+            const feedback = document.getElementById('feedback').value;
+
+            const message = document.getElementById('feedbackMessage');
+
+            try {
+
+                const response = await fetch('/data/feedback', {
+
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+
+                    body: JSON.stringify({
+                        feedback: feedback
+                    })
+
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || result.message);
+                }
+
+                message.textContent = result.message;
+                message.className = 'mt-4 text-sm text-green-400';
+
+                document.getElementById('feedbackForm').reset();
+
+            } catch (error) {
+
+                message.textContent = error.message || 'Something went wrong';
+                message.className = 'mt-4 text-sm text-red-400';
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>

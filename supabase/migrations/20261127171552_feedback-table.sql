@@ -1,0 +1,4 @@
+CREATE TABLE feedback (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    feedback TEXT
+);
