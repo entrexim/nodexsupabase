@@ -10,14 +10,52 @@ app.use(express.json())
 app.use(express.static('public'))
 
 
+
+
+
+
 app.get('/', async (req, res) => {
     res.sendFile('index.html')
     const response = await supabase.from('movies').select('*').order('id', { ascending: false })
     const containers = response.data;
+    res.send(containers)
     const error = response.error;
 
 })
 
+app.post('/api/search',async(req,res)=>{
+    try{
+        const {inputTerm} = req.body
+        console.log(inputTerm)
+        const { data, error } = await supabase.from('movies').select().ilike('name',`%${ inputTerm }%`)
+
+        if(error){
+            return res.status(400).json({
+                message:"something went wrong"
+            })
+        }else{
+            return res.json(data)
+            console.log(data)
+        }
+    }catch(error){
+        console.log("searching error:",error)
+        return res.status(500).json({
+            message: 'internal server error'
+        })
+
+
+    }
+})
+
+app.get('/api/movies',async(req,res)=>{
+    const{data,error} = await supabase 
+        .from('movies').select('*').order('id',{ascending:true})
+
+    if(error){
+        return res.status(500).json({error: error.message})
+    }
+    res.json(data)
+})
 
 
 
@@ -64,29 +102,11 @@ app.post('/data/feedback', async (req, res) => {
 })
 
 
-app.listen(3004, () => {
-    console.log("your server is running at port 3004")
-
-})
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                                                                                                                            
+///movie post bakloli
 app.post('/api/data', async (req, res) => {
 
     try {
@@ -118,6 +138,7 @@ app.post('/api/data', async (req, res) => {
         });
 
     } catch (error) {
+        console.log("actual error is ",error)
 
         res.status(500).json({
             message: 'Internal server error'
@@ -126,3 +147,9 @@ app.post('/api/data', async (req, res) => {
     }
 
 });
+
+
+app.listen(3004, () => {
+    console.log("your server is running at port 3004")
+
+})

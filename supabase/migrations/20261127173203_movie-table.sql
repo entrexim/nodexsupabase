@@ -1,5 +1,4 @@
-CREATE TABLE feedback (
+CREATE TABLE movies (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    movie_name text,
-    
+    name TEXT NOT NULL
 );

@@ -10,6 +10,20 @@
 </head>
 
 <body class="min-h-screen bg-slate-950 text-white">
+    <h1>Movie List</h1>
+    <div id="movie_list">
+
+
+    </div>
+    <hr style="color: blue; background-color: aqua;">
+    <div>
+        <h1>Search Bar</h1>
+        <input id="input" type="text" placeholder=" Search any movie" style="color: black;">
+        <button id="submitBtn" type="submit" onclick="search()" style="background-color: beige;color: black;"> Search</button>
+        <p id="searchMessage"></p>
+        <div id="searchedMovie"></div>
+    </div>
+    <hr>
 
     <div class="max-w-2xl mx-auto px-5 py-12">
 
@@ -76,10 +90,79 @@
 
         </div>
 
+
     </div>
 
 
     <script>
+
+
+        
+            async function search() {
+                try {
+                    const input = document.getElementById('input');
+                    const searchMessage = document.getElementById('searchMessage');
+                    const searchedMovie = document.getElementById('searchedMovie');
+
+                    const inputData = input.value.trim();
+
+                    searchedMovie.innerHTML = '';
+
+                    const response = await fetch('/api/search', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            inputTerm: inputData
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    console.log(result);
+
+                    if (!response.ok) {
+                        throw new Error(result.message || result.error);
+                    }
+
+                    if (result.length === 0) {
+                        searchMessage.textContent = 'No movies found!';
+                        return;
+                    }
+
+                    searchMessage.textContent = `${result.length} movies found`;
+
+                    result.forEach(movie => {
+                        searchedMovie.innerHTML += `
+                <div class="bg-slate-900 p-4 rounded-lg mb-3">
+                    <h2>${movie.name}</h2>
+                    <p>Movie ID: ${movie.id}</p>
+                </div>
+            `;
+                    });
+
+                    input.value = '';
+
+                } catch (error) {
+                    console.log('Search error:', error);
+                }
+            }
+
+        async function all_movies() {
+
+            const movie_list = document.getElementById('movie_list')
+            const response = await fetch('/api/movies')
+            const containers = await response.json();
+            console.log(containers)
+            containers.forEach(movie => {
+                movie_list.innerHTML += `<div>
+                                            <h2>${movie.name}</h1>
+                                            <p>${movie.id}</p>
+                                        </div>`
+
+            });
+        }
+        all_movies();
+
 
         // ADD MOVIE REQUEST
         document.getElementById('movieForm').addEventListener('submit', async (event) => {
